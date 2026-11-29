@@ -218,6 +218,18 @@ class ProjetsTests(unittest.TestCase):
         self.assertEqual(self.r.get(HITS), "1")
         self.assertEqual(self.r.get(MISSES), "1")
 
+    def test_invalidation_preserves_other_order_cache(self):
+        self.c.insert_many([self.doc("CMD-1"), self.doc("CMD-2")])
+        self.b.commande_avec_cache("CMD-1")
+        self.b.commande_avec_cache("CMD-2")
+        autre = self.r.get("b1:commande:CMD-2:details")
+        self.b.invalider("CMD-1")
+        self.assertIsNone(self.r.get("b1:commande:CMD-1:details"))
+        self.assertEqual(self.r.get("b1:commande:CMD-2:details"), autre)
+        with patch.object(self.c, "find_one") as chercher:
+            self.assertEqual(self.b.commande_avec_cache("CMD-2"), self.doc("CMD-2"))
+        chercher.assert_not_called()
+
     def test_redis_failure_reads_mongo(self):
         self.c.insert_one(self.doc())
         class Down:
