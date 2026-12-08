@@ -53,7 +53,8 @@ def main():
     if not args.reinitialiser_demo:
         parser.error("Ajouter --reinitialiser-demo : les données des missions seront réinitialisées.")
     client = redis.Redis.from_url(os.getenv("REDIS_QUIZ_URL", "redis://localhost:6381/0"),
-                                  decode_responses=True, socket_timeout=3)
+                                  decode_responses=True, socket_timeout=3,
+                                  socket_connect_timeout=3)
     client.ping()
     executer(client)
 
